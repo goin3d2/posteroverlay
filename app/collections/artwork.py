@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 from ..media.ratings import Tmdb
 from ..render.renderer import font
-from ..settings import ArtworkMode, CollectionDef, Settings
+from ..settings import CONFIG_DIR, ArtworkMode, CollectionDef, Settings
 
 KOMETA_RAW = "https://raw.githubusercontent.com/Kometa-Team/Default-Images/master/"
 BUNDLED = os.path.join(os.path.dirname(__file__), "kometa-images.txt.gz")
@@ -86,7 +86,25 @@ class Kometa:
         return [x[3] for x in scored[:limit]]
 
 
+def _local(url: str) -> Optional[str]:
+    """A poster given as a file in posteroverlay's config folder (e.g. "posters/Top Movies.jpg",
+    or its full path there) rather than a web address; None for web addresses."""
+    if url.startswith(("http://", "https://")):
+        return None
+    root = os.path.realpath(CONFIG_DIR)
+    path = os.path.realpath(url if os.path.isabs(url) else os.path.join(root, url))
+    if not path.startswith(root + os.sep):
+        raise RuntimeError(f"Poster file must be inside {root}: {url}")
+    return path
+
+
 def _download(url: str) -> bytes:
+    path = _local(url)
+    if path is not None:
+        with open(path, "rb") as f:
+            data = f.read()
+        Image.open(io.BytesIO(data)).verify()
+        return data
     r = requests.get(url, timeout=60, headers={"User-Agent": "posteroverlay/0.1"})
     r.raise_for_status()
     Image.open(io.BytesIO(r.content)).verify()
@@ -191,7 +209,11 @@ def resolve(c: CollectionDef, settings: Settings, kometa: Kometa,
     if mode == ArtworkMode.none:
         return None, "", "left as is"
     if mode in (ArtworkMode.url, ArtworkMode.auto) and a.url.strip():
-        return _download(a.url.strip()), "url:" + a.url.strip(), "poster URL"
+        url = a.url.strip()
+        path = _local(url)
+        if path is not None:   # a file: its change time is part of the key, so a replaced file is applied
+            return _download(url), f"file:{url}:{int(os.path.getmtime(path))}", "poster file"
+        return _download(url), "url:" + url, "poster URL"
     if mode in (ArtworkMode.kometa, ArtworkMode.auto):
         path = a.kometa_path.strip()
         if not path:

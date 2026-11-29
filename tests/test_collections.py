@@ -289,3 +289,26 @@ def test_keeps_the_copy_already_in_the_collection(ctx, emby, plex, web):
     configure(ctx, servers(emby, plex)[:1], [col])
     run_collections(ctx, Job("c"))
     assert sorted(emby.children[existing]) == sorted([copy, e["dune2"]])
+
+
+def test_poster_file_in_config_folder(tmp_path, monkeypatch):
+    import io
+    import os
+    import pytest
+    from PIL import Image
+    from app.collections import artwork
+    from app.settings import ArtworkMode, Settings
+    monkeypatch.setattr(artwork, "CONFIG_DIR", str(tmp_path))
+    (tmp_path / "posters").mkdir()
+    buf = io.BytesIO()
+    Image.new("RGB", (20, 30), "red").save(buf, "JPEG")
+    (tmp_path / "posters" / "Top Movies.jpg").write_bytes(buf.getvalue())
+    c = CollectionDef(name="Top Movies", artwork=Artwork(mode=ArtworkMode.url, url="posters/Top Movies.jpg"))
+    img, key, where = artwork.resolve(c, Settings(), None, lambda: [])
+    assert img == buf.getvalue() and key.startswith("file:posters/Top Movies.jpg:") and where == "poster file"
+    # the full path works too; files outside the config folder don't
+    c.artwork.url = str(tmp_path / "posters" / "Top Movies.jpg")
+    assert artwork.resolve(c, Settings(), None, lambda: [])[0] == buf.getvalue()
+    c.artwork.url = "../outside.jpg"
+    with pytest.raises(RuntimeError):
+        artwork.resolve(c, Settings(), None, lambda: [])

@@ -3,7 +3,7 @@
 One container that gives your **Emby and Plex** servers the same posters and the same collections.
 
 - **Poster overlays**: a status banner on shows (Airing, Returning, Ended, Canceled, Upcoming, from TMDB) and badges for resolution, HDR / Dolby Vision, audio (Atmos, TrueHD, DTS-X…), IMDb, Rotten Tomatoes and TMDB, in a single column or as separate badges. This is the look from the Emby *Poster Overlays* plugin, drawn the same way on both servers.
-- **Collections**: each collection is defined once. Members can come from MDBList lists (including IMDb lists added to MDBList), TMDB collections, xtreamfs categories, a collection that already exists on one of your servers, or a tag/label. Each collection is then kept in sync on every server you choose, with its sort title, summary, order and poster (a URL, a Kometa default image, the TMDB collection poster, or one generated here). This replaces the Emby *Collections* plugin.
+- **Collections**: each collection is defined once. Members can come from MDBList lists (including IMDb lists added to MDBList), TMDB collections, xtreamfs categories, a collection that already exists on one of your servers, or a tag/label. Each collection is then kept in sync on every server you choose, with its sort title, summary, order and poster (a URL or an image file in the config folder, e.g. `posters/Top Movies.jpg`, a Kometa default image, the TMDB collection poster, or one generated here). This replaces the Emby *Collections* plugin.
 
 A web UI on port **8095** lets you set the look with a live preview, manage collections, run jobs and read the activity log. Posters update on a schedule (every 6 hours by default) and collections sync every 12 hours.
 

@@ -455,7 +455,7 @@ function artworkEditor(c) {
   const draw = () => { body.innerHTML = "";
     body.append(fieldRow(a, ["mode", "Poster", "select", [["Auto", "Automatic (URL → Kometa → TMDB → generated)"], ["Url", "From a URL"], ["Kometa", "Kometa default image"],
       ["TmdbCollection", "TMDB collection poster"], ["Generated", "Generated here"], ["None", "Leave as it is"]]], () => draw()));
-    if (["Auto", "Url"].includes(a.mode)) body.append(fieldRow(a, ["url", "Image URL", "url", "https://…"]));
+    if (["Auto", "Url"].includes(a.mode)) body.append(fieldRow(a, ["url", "Image URL or file", "text", "https://… or posters/name.jpg"]));
     if (["Auto", "Kometa"].includes(a.mode)) {
       body.append(fieldRow(a, ["kometa_path", "Kometa image", "text", "blank: match the collection name"]));
       const row = document.createElement("div"); row.className = "row";
