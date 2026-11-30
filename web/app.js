@@ -77,7 +77,7 @@ async function refreshStatus() {
   ban.innerHTML = "<b>Preview only.</b> Runs work out every poster and collection and save poster previews, but nothing is sent to Emby or Plex. Turn on <i>Apply changes to servers</i> in Settings when you're happy.";
   const q = status.mdblist_quota;
   const cards = [
-    ...status.servers.map((s) => card(s.name, `${s.posters.applied || 0}`, `posters with overlays · ${s.kind}${s.enabled ? "" : " · off"}`)),
+    ...status.servers.map((s) => card(s.name, `${s.posters.applied || 0}`, `posters with overlays · ${s.kind}${s.enabled ? (s.posters_on === false ? " · collections only" : "") : " · off"}`)),
     card("Collections", status.collections, "defined here"),
     ...(status.memory_mb ? [card("Memory", `${status.memory_mb.toLocaleString()} MB`, "used by the container")] : []),
     card("Badge icons", `${status.icons.have}/${status.icons.total}`, status.icons.have < status.icons.total ? "some missing; they download on the first run" : "ready"),
@@ -226,7 +226,7 @@ function renderGeneral() {
 
 // ---------------------------------------------------------------------------------- servers
 function addServer(kind) {
-  settings.servers.push({ id: Math.random().toString(36).slice(2, 10), kind, name: kind === "emby" ? "Emby" : "Plex", url: "", token: "", enabled: true, libraries: [], path_map_from: "", path_map_to: "", originals_from: "", skip_paths: [] });
+  settings.servers.push({ id: Math.random().toString(36).slice(2, 10), kind, name: kind === "emby" ? "Emby" : "Plex", url: "", token: "", enabled: true, posters: true, libraries: [], path_map_from: "", path_map_to: "", originals_from: "", skip_paths: [] });
   renderServers();
 }
 function renderServers() {
@@ -237,6 +237,7 @@ function renderServers() {
     el.innerHTML = `<div class="head"><b>${esc(s.kind === "emby" ? "Emby" : "Plex")}</b><span class="row">
       <button class="small" data-a="test">Test and list libraries</button><button class="small" data-a="restore">Restore original posters</button><button class="small danger" data-a="del">Remove</button></span></div>`;
     el.append(fieldRow(s, ["enabled", "Enabled", "check"]));
+    el.append(fieldRow(s, ["posters", "Posters (overlays)", "check", null, "Off: this server only gets collections"]));
     el.append(fieldRow(s, ["name", "Name", "text"]));
     el.append(fieldRow(s, ["url", "Address", "url", s.kind === "emby" ? "http://192.168.1.10:8096" : "http://192.168.1.10:32400"]));
     el.append(fieldRow(s, ["token", s.kind === "emby" ? "API key" : "Plex token", "password", "",

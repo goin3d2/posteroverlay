@@ -37,6 +37,8 @@ class ServerConfig(BaseModel):
     url: str = ""
     token: str = ""
     enabled: bool = True
+    # Draw overlays on this server's posters. Off: the server only gets collections.
+    posters: bool = True
     # Library ids/keys to include; empty means every movie and TV library.
     libraries: List[str] = Field(default_factory=list)
     # Emby only: path prefix as Emby sees xtreamfs .strm files, when it differs from categories.json.

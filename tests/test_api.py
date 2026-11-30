@@ -94,3 +94,16 @@ def test_settings_save_never_changes_collections(client):
     c.delete(f"/api/collections/{made['id']}")
     c.put("/api/settings", json=stale)
     assert c.get("/api/collections").json() == []
+
+
+def test_server_with_posters_off_gets_no_overlay_runs(monkeypatch):
+    from app import main
+    from app.settings import ServerConfig, Settings
+    s = Settings(servers=[ServerConfig(id="e1", kind="emby", url="http://e", token="k"),
+                          ServerConfig(id="p1", kind="plex", url="http://p", token="t", posters=False)])
+    monkeypatch.setattr(main.ctx.settings, "get", lambda: s)
+    assert main._enabled_ids() == ["e1"]
+    import pytest
+    from fastapi import HTTPException
+    with pytest.raises(HTTPException):
+        main.start_overlays(server="p1")

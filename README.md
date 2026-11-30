@@ -14,6 +14,7 @@ A web UI on port **8095** lets you set the look with a live preview, manage coll
 - Every poster written carries a hidden marker, so one of our own posters is never mistaken for an original.
 - **Missing posters and backgrounds (Emby).** Titles that have no poster or background are looked up on TMDB and Emby downloads just those images (a second or less each, kept in Emby's own metadata, never in the media folders). Titles without a TMDB id get Emby's own refresh instead, one a second by default. Nothing that exists is replaced; a title still missing images is asked again after a day, then a week, then monthly, and gets its overlay on the next run.
 - **Servers → Restore original posters** puts every original back.
+- **Servers → Posters (overlays)** off: the server still gets its collections, but no overlays (handy while a new server is still scanning).
 - **Collections:** only collections created or adopted here are ever changed. If any source fails, nothing is removed on that run. A sync never empties a collection. *Add only* collections never lose titles. A collection that already exists with the same name is adopted instead of being duplicated.
 
 ## Install

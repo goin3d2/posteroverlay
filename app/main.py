@@ -208,15 +208,20 @@ def _overlay_job(server_ids: List[str], only: Optional[List[str]] = None):
 
 
 def _enabled_ids() -> List[str]:
-    return [s.id for s in ctx.settings.get().servers if s.enabled and s.url and s.token]
+    """Servers whose posters get overlays (enabled, set up, and posters on)."""
+    return [s.id for s in ctx.settings.get().servers if s.enabled and s.posters and s.url and s.token]
 
 
 @app.post("/api/jobs/overlays")
 def start_overlays(server: Optional[str] = None, items: Optional[str] = None):
     """items: comma-separated item ids (with server) to draw only those."""
+    if server:
+        cfg = ctx.settings.get().server(server)
+        if cfg is not None and not cfg.posters:
+            raise HTTPException(400, f"Posters are off for {cfg.name or cfg.kind.value}: it only gets collections")
     ids = [server] if server else _enabled_ids()
     if not ids:
-        raise HTTPException(400, "No server is set up yet")
+        raise HTTPException(400, "No server is set up for posters yet")
     only = [i.strip() for i in items.split(",") if i.strip()] if items else None
     if only and not server:
         raise HTTPException(400, "Choose the server for these items")
@@ -267,6 +272,7 @@ def status():
         "apply_changes": s.apply_changes,
         "jobs": {k: j.as_dict() for k, j in ctx.jobs.items()},
         "servers": [{"id": x.id, "name": x.name or x.kind, "kind": x.kind.value, "enabled": x.enabled,
+                     "posters_on": x.posters,
                      "posters": counts.get(x.id, {})} for x in s.servers],
         "icons": {"have": have, "total": total},
         "mdblist_quota": ctx.store.get("meta:mdblist_quota"),
