@@ -107,3 +107,11 @@ def test_server_with_posters_off_gets_no_overlay_runs(monkeypatch):
     from fastapi import HTTPException
     with pytest.raises(HTTPException):
         main.start_overlays(server="p1")
+
+
+def test_read_workers_per_server():
+    from app.servers.base import MediaServer
+    from app.servers.plex import PlexServer
+    from app.servers.emby import EmbyServer
+    assert PlexServer.read_workers == 4
+    assert EmbyServer.read_workers == MediaServer.read_workers == 2

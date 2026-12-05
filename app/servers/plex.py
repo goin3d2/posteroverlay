@@ -74,6 +74,7 @@ STREAM_BATCH = 50   # titles per /library/metadata call when reading streams
 
 class PlexServer(MediaServer):
     kind = "plex"
+    read_workers = 4
 
     def _headers(self):
         return {"X-Plex-Token": self.token, "Accept": "application/json",

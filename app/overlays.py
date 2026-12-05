@@ -243,6 +243,9 @@ class OverlayRun:
         self.log(f"MDBList: {fetched} titles updated in {mdb.calls} calls, {len(queue) - fetched} still waiting")
         self.store.put(f"meta:mdblist_waiting:{self.cfg.id}", len(queue) - fetched)
 
+    def _read_workers(self) -> int:
+        return max(1, int(getattr(self.server, "read_workers", LIST_WORKERS) or LIST_WORKERS))
+
     def _scan_running(self) -> Optional[bool]:
         """Whether the server is scanning its libraries; None while it doesn't answer (e.g. restarting), after
         waiting up to SERVER_WAIT for it to come back."""
@@ -502,7 +505,7 @@ class OverlayRun:
                 except ServerError as e:
                     self.log(f"{sh.title}: episodes not listed: {e}", "warn")
                 self.job.done += 1
-            with ThreadPoolExecutor(LIST_WORKERS, thread_name_prefix="episodes") as pool:
+            with ThreadPoolExecutor(self._read_workers(), thread_name_prefix="episodes") as pool:
                 list(pool.map(list_eps, shows))
         wanted_eps: Dict[str, List[Item]] = {}
         for sh in shows:
@@ -545,7 +548,7 @@ class OverlayRun:
 
             chunks = [need[i:i + 100] for i in range(0, len(need), 100)]
             self._wait_for_library_scan()
-            with ThreadPoolExecutor(LIST_WORKERS, thread_name_prefix="mediainfo") as pool:
+            with ThreadPoolExecutor(self._read_workers(), thread_name_prefix="mediainfo") as pool:
                 list(pool.map(read, chunks))
             if fresh:
                 self.store.put_many(fresh)

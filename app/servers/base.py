@@ -75,6 +75,9 @@ class MediaServer:
     """Base class. Concrete clients: EmbyServer, PlexServer."""
 
     kind = "base"
+    # Listing and media-info requests sent at once. More has frozen a busy Emby (4.11 beta);
+    # Plex answers these from its database and copes with more.
+    read_workers = 2
     can_fetch_images = False   # the server can be asked to download missing images
     can_download_images = False   # ... or to download a given image URL
 
